@@ -1,0 +1,41 @@
+# GCE | Configuração e validação isolada
+
+## Comece em homologação
+
+1. Extraia o ZIP numa pasta nova. Use Node 22 atualizado e npm. Rode `npm ci`. Crie um Supabase de teste separado. Mantenha a instalação publicada intacta.
+2. Em banco Supabase vazio, aplique em ordem os arquivos de supabase/migrations de 0001 até 0007. Em cópia isolada com 0001 a 0004 conferidas, aplique só 0005, 0006 e 0007. Antes disso, guarde backup restaurável incluindo esquemas privados, vínculos e revisões. A última migração requer permissão de criação de papel. Se houver erro de privilégios, interrompa e revise com o administrador.
+3. Copie .env.example para .env.local. Para a interface preencha apenas VITE_SUPABASE_URL e VITE_SUPABASE_PUBLISHABLE_KEY de teste. Configure os redirecionamentos do Supabase Auth para o endereço local. Rode `npm run dev`. Use contas de teste confirmadas. Sem backend o status fiscal pode ficar indisponível.
+4. Para exercitar /api/fiscal use um ambiente Node compatível com Vercel Functions, por exemplo Vercel CLI local com `vercel dev` em projeto de teste separado. Não conecte ao projeto publicado. O servidor Vite puro não executa a função. Restrinja acesso, use HTTPS para dados sensíveis e desative captura de corpos de requisição e cabeçalhos nos logs.
+5. Rode `npm test`, `npm run build`, `node --test tests/backend.mjs tests/cert.mjs` e `node tests/database.mjs`. O último recria o banco em memória com autenticação simulada. Não acessa o Supabase ativo.
+
+## Configuração exclusiva do servidor
+
+- SUPABASE_URL e SUPABASE_PUBLISHABLE_KEY do mesmo projeto de teste. O backend confirma o JWT pelo Auth e o vínculo no banco.
+- GCE_DB_URL deve usar uma conexão PostgreSQL TLS com certificado verificável. Crie um login dedicado sem privilégios administrativos, NOINHERIT e NOBYPASSRLS, com CONNECT e autorização para SET ROLE via `GRANT gce_fiscal_backend TO login_fiscal_de_teste` adaptado ao nome criado. Nunca conceda o papel a anon, authenticated ou usuários finais. O serviço define gce.usuario e gce.empresa na transação. Quem controla a conexão pode definir esses valores. Proteja-a em cofre.
+- GCE_VAULT_KEY deve conter 32 bytes aleatórios codificados em base64, gerados e guardados no gerenciador de segredos. Separe por ambiente. Preserve cópia segura. Trocar sem recifrar inutiliza arquivos existentes. GCE_CA_PEM contém raízes confiáveis aprovadas. O cofre protege o arquivo e a senha juntos. Antes de dados reais, revisar custódia, logs, política de acesso, rotação, revogação e restauração. O leitor atual exige uma chave RSA, assinatura digital, validade, cadeia verificável e CNPJ no certificado. Não verifica CRL ou OCSP.
+- GCE_PROVIDERS_JSON começa com {}. Cada chave é o UUID da empresa. O valor exige enabled, environment igual a homologacao, token de teste, cnpj, fingerprint SHA-256 hexadecimal do certificado e rules. O certificado e o emitente precisam ser habilitados também no provedor. Não envie segredos no chat. Nunca inclua tokens em rules, pois o conteúdo fiscal da prévia vai ao navegador.
+- Cada regra de homologação exige approved, cnpj, regime, uf, destination, operation, buyer (cpf ou cnpj), ie do destinatário, sale (ID), total em centavos, payment, method, header e lines. Cada linha identifica code, qty, total em centavos, ncm, cfop, origin, cst e fields. Veja prepare em server/focus.mjs para os campos obrigatórios. Header e fields precisam ser revisados para a operação pelo responsável fiscal, incluindo impostos e pagamento. O marcador approved é uma configuração controlada pelo operador. Não constitui prova de aprovação nem substitui validação final. Não há motor tributário completo. Não habilite sem confirmar o leiaute exigido, inclusive se o retorno traz protocolo e caminhos esperados.
+- GCE_SHOPS_JSON começa com {}. Mapeia UUID para enabled, shopId, appKey, secret, cipher e token de vendedor autorizado. Confirmar escopos e correspondência entre loja e empresa antes de ativar. A renovação ainda é manual. Não há conexão ativa por padrão.
+
+## Avaliação dos serviços
+
+| Serviço | Evidência consultada | Decisão para testes |
+|---|---|---|
+| Focus NFe | [Preços](https://focusnfe.com.br/precos/) indicavam Solo a R$ 94,90/mês para um CNPJ e 100 documentos, excedente de R$ 0,11. [Emissão](https://doc.focusnfe.com.br/reference/emitir_nfe), [consulta](https://doc.focusnfe.com.br/reference/consultar_nfe) e [cancelamento](https://doc.focusnfe.com.br/reference/cancelar_nfe). | Primeiro adaptador pela API por referência e ambiente separado. Validar preço multiempresa, credenciais, retorno, arquivos e suporte. Host limitado à homologação. |
+| TecnoSpeed PlugNotas | [Produto](https://tecnospeed.com.br/plugdfe/plugnotas/) e [ambientes](https://atendimento.tecnospeed.com.br/hc/pt-br/articles/360055363553-Entendendo-os-envios-para-o-PlugNotas). | Alternativa para cotação por volume. Separar sandbox simulado da homologação com emitente configurado. |
+| eNotas | [Gateway](https://enotas.com.br/gateway/) e [planos](https://atendimento.enotas.com.br/hc/pt-br/articles/35773756727565-Quais-s%C3%A3o-os-planos-do-eNotas-e-como-gerenciar-minha-assinatura). | Solicitar preço específico para API multiempresa e confirmar modelo 55, credenciamento, testes, eventos e armazenamento. |
+
+Valores podem mudar. Nenhum serviço contratado. Conferir também [condições de hospedagem comercial](https://vercel.com/legal/terms). A consulta por CNPJ envia o número à [BrasilAPI](https://brasilapi.com.br/docs) ao clicar. Confira sugestões antes de salvar. Para documentos alfanuméricos, usar entrada manual e conferir [referência da Receita](https://www.gov.br/receitafederal/pt-br/centrais-de-conteudo/publicacoes/documentos-tecnicos/cnpj/manual-dv-cnpj.pdf/%40%40download/file).
+
+## Roteiro de aceite antes de qualquer publicação
+
+1. Entre como administrador, pesquise, crie uma segunda empresa de teste e alterne. Confira nomes, equipe e isolamento de produtos, clientes e histórico. Entre como colaborador e tente acessar outra empresa e o endpoint fiscal. Espere bloqueio. Repita com vínculo revogado.
+2. Cadastre duas peças M, reserve uma, confira uma livre, cancele e confira duas livres. Repita entregando e confira uma física e nenhuma reservada. Confira cliente único, venda, histórico, devolução e relatórios. Teste duas edições simultâneas sem sobrescrever a revisão mais recente.
+3. Venda com apenas nome. Complete o destinatário na revisão. Teste documento inválido, cliente homônimo, falta de tributação, A1 vencido ou de outro CNPJ e falta de regras. Todos os casos incompatíveis devem bloquear envio. Verifique dados do emitente e do produto com responsável fiscal.
+4. Somente após habilitação de homologação, revise prévia e confirme uma vez. Simule queda de rede e clique repetido. Consulte pela mesma referência. Se o resultado for incerto, reconcilie com o provedor antes de qualquer nova tentativa. Compare protocolo, chave, XML e DANFE, teste rejeição e cancelamento e confira que os saldos ficaram iguais. Ainda falta validar o ciclo externo inteiro.
+5. TikTok Shop exige aplicativo aprovado e autorização do vendedor. Consulte [pedidos](https://partner.tiktokshop.com/docv2/page/order-api-overview), [listagem](https://partner.tiktokshop.com/docv2/page/get-order-list-202309), [parâmetros](https://partner.tiktokshop.com/docv2/page/common-parameters) e [envio fiscal](https://partner.tiktokshop.com/docv2/page/upload-invoice). Confirme disponibilidade para a loja brasileira. Importe duas vezes e confira a fila. Antes de automatizar, implementar renovação, conciliação SKU/variante, tratamento de cancelamentos, vínculo único com venda, revisão, retorno autorizado e trilha de reprocessamento.
+6. Validar em 360, 768 e 1280 px com toque, teclado, menu recolhido, campos longos, prévia, modais e tabelas. Não liberar com rolagem horizontal indevida ou botões inacessíveis.
+
+## Reversão
+
+Desabilite integrações e suspenda gravações, preserve eventos e reconcilie referências externas. Em teste descartável, restaure o backup no banco isolado e use o frontend anterior correspondente. Evite apagar tabelas ou trocar só a interface após criar múltiplos vínculos. Uma restauração local não cancela ações externas. Qualquer mudança na instalação ativa depende de autorização separada.
