@@ -1,0 +1,131 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --accent: #5b0a9e;
+  --accent-2: #ff14d8;
+  color-scheme: dark;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: #14121c;
+  color: #e4e6ef;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent-2);
+  outline-offset: 2px;
+}
+
+@layer components {
+  .card {
+    @apply rounded-gce bg-bluepanel p-4;
+  }
+  .panel {
+    @apply rounded-gce border border-white/10 bg-[#1C1830] p-4;
+  }
+  .btn {
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-gce bg-purple px-4 font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .btn-ghost {
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-gce border border-white/15 px-4 text-ink disabled:opacity-50;
+  }
+  .field {
+    @apply flex flex-col gap-2;
+  }
+  .field span,
+  .field legend {
+    @apply text-sm text-ink;
+  }
+  .control {
+    @apply min-h-11 rounded-gce border border-white/15 bg-gce px-3 text-ink;
+  }
+  .alert {
+    @apply rounded-gce border border-[#FF8FA8]/40 bg-[#3A1024] px-3 py-2 text-sm text-[#FFD0DC];
+  }
+  .ok {
+    @apply rounded-gce border border-emerald-300/30 bg-emerald-950/40 px-3 py-2 text-sm text-emerald-100;
+  }
+}
+
+@media print {
+  .no-print { display: none !important; }
+  body { background: white; color: #14121c; }
+  .card, .panel { background: white; color: #14121c; border: 1px solid #ccc; }
+}
+
+/* Navegação */
+.rail{--speed:220ms;position:sticky;top:0;height:100dvh;width:252px;flex:none;overflow:auto;scrollbar-width:thin;display:flex;flex-direction:column;padding:14px 12px;background:linear-gradient(175deg,#211a33,#171421 55%);border-right:1px solid #ffffff16;transition:width var(--speed) cubic-bezier(.2,.75,.25,1)}
+.rail.compact{width:78px}
+.rail-top{display:flex;align-items:center;justify-content:space-between;min-height:68px;margin:0 0 14px;padding:0 6px;border-bottom:1px solid #ffffff14}
+.rail-logo{width:140px;height:58px;object-fit:contain;transition:width var(--speed),opacity 150ms}
+.compact .rail-logo{width:0;opacity:0}
+.fold{border-radius:12px;display:grid;place-items:center;flex:none;width:40px;height:40px;background:#ffffff08;border:1px solid #ffffff18}
+.fold img{transition:transform var(--speed)}
+.compact .fold img{transform:rotate(180deg)}
+.rail-links{display:flex;flex:1;flex-direction:column;gap:5px}
+.rail-link{display:flex;align-items:center;text-align:left;height:48px;flex:none;overflow:hidden;border:1px solid transparent;border-radius:13px;padding:0 8px;font-size:15px;font-weight:500;color:#d6d1e4}
+.rail-link[aria-current]{background:linear-gradient(108deg,#59259a99,#9f309836);border-color:#c785ff42;color:white;font-weight:650}
+.glyph{height:34px;width:34px;display:grid;place-items:center;flex:none;border-radius:10px;transition:transform 170ms,background 200ms}
+.rail-link[aria-current] .glyph{background:#fbf5ff}
+.rail-label{white-space:nowrap;margin-left:10px;transition:opacity 140ms,transform 180ms}
+.compact .rail-label{opacity:0;transform:translateX(-6px)}
+.rail-security{margin-top:auto}
+.rail button,.btn,.btn-ghost{transition:background-color 160ms,border-color 160ms,transform 145ms,filter 160ms}
+@media(hover:hover){
+ .rail-link:hover,.fold:hover,.btn-ghost:hover{background-color:#ffffff0e}
+ .rail-link:hover .glyph{transform:translateY(-1px) scale(1.06)}
+ .btn:hover{filter:brightness(1.18)}
+}
+button:not(:disabled):active{transform:scale(.98)}
+.gce-page{animation:arrive 235ms cubic-bezier(.16,.72,.3,1)}
+.gce-page>header{border-bottom:1px solid #ffffff12;padding:4px 0 16px}
+.gce-page>header p{margin-top:4px;color:#bfb6d2}
+.gce-page .control{min-width:0;max-width:100%}
+.gce-page .field{min-width:0}
+.gce-page [role=status]{animation:arrive 180ms ease-out}
+@keyframes arrive{from{opacity:.55;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:767px){
+ .rail,.rail.compact{position:relative;width:100%;height:auto;padding:8px 12px;border:0;border-bottom:1px solid #ffffff18}
+ .rail-top{min-height:46px;padding:0;margin-bottom:6px;border:0}
+ .rail-logo,.compact .rail-logo{width:112px;height:42px;opacity:1}
+ .rail-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px}
+ .rail-link{font-size:13px;line-height:1.15;height:44px;padding:0 4px}
+ .rail-label{white-space:normal;margin-left:4px}
+ .glyph img{width:22px}
+ .compact .rail-links{grid-template-columns:repeat(6,minmax(0,1fr))}
+ .compact .rail-link{justify-content:center}
+ .compact .rail-label{display:none}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media print{.rail{display:none}.gce-page{animation:none}.gce-page>header p{color:#333}}
+
+
+.hint{display:inline-flex;align-items:center;gap:6px;width:fit-content;cursor:help;line-height:1.45}
+.hint i{display:inline-grid;place-items:center;width:15px;height:15px;flex:none;border:1px solid #baaad480;border-radius:50%;font:600 11px/1 sans-serif;color:#d1bdeb}
+.hint:hover i,.hint:focus i{background:#742ab0;color:white}
+.hint:focus-visible{outline:2px solid #ed87ff;outline-offset:3px}
+.hint-box{position:fixed;z-index:9999;width:min(300px,calc(100vw - 24px));padding:12px 15px;background:#332744;color:#faf6ff;border:1px solid #a579d4;border-radius:12px;box-shadow:0 8px 28px #0006;font-size:14px;line-height:1.5;pointer-events:none}
+.lookup{display:flex;align-items:center;gap:4px;padding-right:4px}
+.lookup input{background:transparent;width:100%;min-width:0;flex:1;outline:0}
+.lookup:focus-within{border-color:#ce92ff;box-shadow:0 0 0 2px #bc65ff29}
+.lookup button{width:36px;height:40px;font-size:20px}
+.lookup-list{position:absolute;top:78px;left:0;right:0;z-index:40;max-height:min(300px,40vh);overflow-y:auto;overscroll-behavior:contain;background:#211a32;border:1px solid #816299;border-radius:12px;box-shadow:0 12px 32px #0007}
+.lookup-count{padding:10px 14px;color:#d9c8ed;font-size:13px}
+.lookup-list [role=option]{padding:10px 14px;cursor:pointer;border-top:1px solid #ffffff12;overflow-wrap:anywhere}
+.lookup-list b{font-weight:550;font-size:14px}
+.lookup-list small{display:block;color:#d5cde2}
+.lookup-list [aria-selected=true]{border-left:3px solid #ff66da}
+.lookup-list [role=option]:hover,.lookup-list .marked{background:#523076}
+@media print{.hint i,.hint-box,.lookup-list{display:none}}
+

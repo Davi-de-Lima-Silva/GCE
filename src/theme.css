@@ -1,0 +1,145 @@
+.gce-page header .theme {
+  float: right;
+  margin: 0 0 8px 8px;
+}
+.gce-page header h1 {
+  clear: both;
+}
+.folder {
+  overflow-wrap: anywhere;
+}
+.folder > .card {
+  margin-top: 10px;
+}
+.folder summary {
+  padding: 6px 0;
+}
+.totals {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 5px 0 0 18px;
+  font-size: 14px;
+  color: #e4e2ef;
+}
+.warning {
+  display: inline-block;
+  border-radius: 8px;
+  padding: 3px 9px;
+  color: #ffda9e;
+  background: #542d19;
+  font-size: 13px;
+}
+.colorrow {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  padding: 12px 0;
+  border-top: 1px solid #9489ad55;
+}
+.colorrow small {
+  opacity: 0.82;
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+  --accent-2: #831bc4;
+}
+[data-theme="light"] body {
+  background: #f5f5fb;
+  color: #201b35;
+}
+[data-theme="light"] :is(.panel, .lookup-list, .rail) {
+  background: white;
+  border-color: #dedbea;
+  color: #201b35;
+  box-shadow: 0 3px 12px #28204a08;
+}
+[data-theme="light"] .card {
+  background: #edeaf7;
+  color: #251d3c;
+}
+[data-theme="light"]
+  :is(
+    .rail-link,
+    .btn-ghost,
+    .control,
+    .totals,
+    .lookup-count,
+    .lookup-list small,
+    .field span,
+    .field legend,
+    .hint i,
+    summary,
+    .text-ink
+  ) {
+  color: #372957;
+}
+[data-theme="light"] :is(.control, .btn-ghost, .fold) {
+  background: white;
+  border-color: #c9c3da;
+}
+[data-theme="light"]
+  :is(
+    .rail-link[aria-current],
+    .rail-link:hover,
+    .btn-ghost:hover,
+    .lookup-list [role="option"]:hover,
+    .lookup-list .marked
+  ) {
+  background: #efe4ff;
+  color: #591293;
+}
+[data-theme="light"] :is(.rail-link:not([aria-current]) img, .fold img) {
+  filter: brightness(0.38);
+}
+[data-theme="light"] img[src="/logo-prata-magenta.png"] {
+  content: url("/logo-roxo-grafite.png");
+}
+[data-theme="light"] .lead {
+  background: linear-gradient(110deg, #f0e6ff, #fff4fc);
+  color: #2a164d;
+}
+[data-theme="light"] .lead :is(p, small) {
+  color: #604378;
+}
+[data-theme="light"] .control::placeholder,
+[data-theme="light"] input::placeholder {
+  color: #706787;
+}
+[data-theme="light"] :is(.alert, [class*="text-rose"], [class*="text-red"]) {
+  color: #941637 !important;
+  background: #ffedf2;
+}
+[data-theme="light"] :is(.ok, [class*="text-emerald"]) {
+  background: #ddf8ed;
+  color: #07583c;
+}
+[data-theme="light"] :is(.warning, [class*="text-amber"]) {
+  color: #7e3804;
+  background: #fff0d3;
+}
+[data-theme="light"] tr {
+  border-color: #dedbea;
+}
+[data-theme="light"] .btn {
+  color: white;
+}
+[data-theme="light"] :focus-visible {
+  outline-color: #7526ae;
+}
+@media (max-width: 520px) {
+  .gce-page header .theme {
+    float: none;
+    margin: 0 6px 8px 0;
+  }
+  .totals {
+    margin-left: 0;
+  }
+  .gce-page header .btn-ghost {
+    font-size: 14px;
+    padding-inline: 9px;
+  }
+}

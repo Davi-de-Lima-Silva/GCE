@@ -1,0 +1,86 @@
+.central {
+  width: min(1080px, 100%);
+  margin: auto;
+  padding: clamp(16px, 4vw, 52px);
+  display: grid;
+  gap: 20px;
+}
+.inputs {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr));
+}
+.inputs > *,
+.inputs input,
+.central > *,
+.central .panel,
+.fiscal > *,
+.fiscal .control,
+.gce-page .control {
+  min-width: 0;
+  max-width: 100%;
+}
+.central h1 {
+  font-size: clamp(26px, 5vw, 40px);
+  font-weight: 750;
+  letter-spacing: -0.025em;
+}
+.central h2,
+.fiscal h2 {
+  font-size: 20px;
+  font-weight: 650;
+}
+.central h3,
+.fiscal h3 {
+  font-weight: 650;
+  color: #edcbff;
+}
+.lead {
+  padding: clamp(18px, 3vw, 34px);
+  background: linear-gradient(112deg, #342052, #21172e 65%, #441e46);
+  border-radius: 20px;
+  border: 1px solid #bd89f22e;
+}
+.lead small {
+  color: #fabdf9;
+  letter-spacing: 0.12em;
+  font-weight: 600;
+}
+.lead p {
+  color: #d3c9e7;
+  margin-top: 6px;
+}
+.central article,
+.fiscal {
+  overflow-wrap: anywhere;
+}
+.central summary,
+.gce-page summary {
+  cursor: pointer;
+  color: #eed7ff;
+  padding: 10px 0;
+}
+.central .panel,
+.fiscal .panel {
+  align-content: start;
+}
+.fiscal input[type="file"] {
+  max-width: 100%;
+}
+@media (max-width: 600px) {
+  .central,
+  .fiscal,
+  .inputs {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .fiscal .btn-ghost {
+    font-size: 14px;
+    padding-inline: 10px;
+  }
+  .fiscal .btn {
+    white-space: normal;
+  }
+  .central > header img {
+    width: 110px;
+  }
+}
